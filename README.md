@@ -26,12 +26,12 @@
   - **按领域分组显示**：🔭 天体物理 → 🧠 元认知与心理学 → 📰 其他
   - 提供中英双语标题和 AI 生成的**倒金字塔结构**中文摘要
 
-- 🤖 **AI 处理（Gemini 3.8 Flash）**：
+- 🤖 **AI 处理（Gemini 4 Hydrogen）**：
   - **极速架构**：采用 Unified Request 模式，每次运行仅需 **2 次** AI 调用
   - **智能融合**：哈利波特角色开场白智能融合当日天气与科学大新闻
   - **批量处理**：一次性完成多条新闻的翻译与总结，摘要长度根据输入内容自适应（100-400 字）
   - **指数退避重试**：自动处理 503/429 等临时错误（Gemini 链 30s → 60s）
-  - **多模型回退 + 跨厂商兜底**：gemini-3.8-flash → 3.5-flash → 2.5-pro → DeepSeek V4 Flash（需配置 DEEPSEEK_API_KEY）
+  - **多模型回退 + 跨厂商兜底**：gemini-4-hydrogen → 3.8-flash → 3.6-flash → DeepSeek V4 Flash（需配置 DEEPSEEK_API_KEY）
   - **返回值校验**：AI 输出 schema 校验 + 降级兜底，确保邮件始终可发送
   - 筛选结果：15-20 条精选新闻（A/B/C 三领域，C 领域严格把关宁缺毋滥）
 
@@ -86,7 +86,7 @@ daily_magic_bot/
 
 - **天气**（`weather_parser.py`）：按页面中的白天/夜间时段标签对齐当天预报，并从 `observe24h_data` 提取实况温度。北京和济南分别解析，单个城市失败时使用默认天气数据，不影响另一个城市。
 - **新闻**（`news_fetcher.py`）：多源并行抓取后按 URL 去重并筛选最近一天的新闻；标题和摘要在进入 AI 提示词前会清洗。
-- **AI**：`gemini_processor.py` 负责编排和结果校验，`prompts.py` 构造提示词，`ai_client.py` 负责请求传输。先生成问候、天气建议和新闻筛选结果，再批量翻译与摘要；Gemini 按 3.8 Flash → 3.5 Flash → 2.5 Pro 回退，全部失败后可选择使用 DeepSeek 兜底。选中新闻的详情在两次 AI 调用之间并发获取（`async_news_fetcher.py`）；Science 与 ScienceDaily 新闻直接使用 RSS 摘要，抓取详情失败时也回退到 RSS 摘要。
+- **AI**：`gemini_processor.py` 负责编排和结果校验，`prompts.py` 构造提示词，`ai_client.py` 负责请求传输。先生成问候、天气建议和新闻筛选结果，再批量翻译与摘要；Gemini 按 4 Hydrogen → 3.8 Flash → 3.6 Flash 回退，全部失败后可选择使用 DeepSeek 兜底。选中新闻的详情在两次 AI 调用之间并发获取（`async_news_fetcher.py`）；Science 与 ScienceDaily 新闻直接使用 RSS 摘要，抓取详情失败时也回退到 RSS 摘要。
 - **邮件**（`email_sender.py`）：使用启用 HTML 自动转义的 Jinja2 模板；SMTP 根据端口使用 SSL（465）或 STARTTLS（通常为 587）。
 - **配置与重试**：`config.py` 从 `.env` 读取配置；`retry.py` 为 Gemini、DeepSeek 和 SMTP 提供共享重试逻辑。
 
